@@ -1,0 +1,347 @@
+/* Dayloom – Tailwind entry. Sources are listed explicitly so the build
+   never scans its own output. */
+@import "tailwindcss" source(none);
+@source "../*.html";
+@source "./js";
+
+/* Dark mode follows the data-theme attribute so the toggle can override the system. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---------- 1. Design tokens (runtime variables, swapped per theme) ---------- */
+:root {
+  --c-canvas: #f6f7fb;
+  --c-surface: #ffffff;
+  --c-surface-2: #eaedf7;
+  --c-ink: #14183a;
+  --c-muted: #454b70;
+  --c-line: #d3d8ec;
+  --c-brand: #4b3fe0;
+  --c-on-brand: #ffffff;
+  --c-accent: #0f9d85;
+  --c-danger: #b42318;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 20px 50px -24px rgba(20, 24, 58, 0.35);
+  --mesh-1: rgba(75, 63, 224, 0.16);
+  --mesh-2: rgba(15, 157, 133, 0.14);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --c-canvas: #0d1029;
+  --c-surface: #171b3d;
+  --c-surface-2: #1f2450;
+  --c-ink: #eef0ff;
+  --c-muted: #aeb4dc;
+  --c-line: #2d3369;
+  --c-brand: #8f86ff;
+  --c-on-brand: #0d1029;
+  --c-accent: #4fd8bd;
+  --c-danger: #ff9b92;
+  --glass-bg: rgba(23, 27, 61, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.7);
+  --mesh-1: rgba(143, 134, 255, 0.2);
+  --mesh-2: rgba(79, 216, 189, 0.12);
+  color-scheme: dark;
+}
+/* No-JavaScript fallback: follow the system setting */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --c-canvas: #0d1029;
+    --c-surface: #171b3d;
+    --c-surface-2: #1f2450;
+    --c-ink: #eef0ff;
+    --c-muted: #aeb4dc;
+    --c-line: #2d3369;
+    --c-brand: #8f86ff;
+    --c-on-brand: #0d1029;
+    --c-accent: #4fd8bd;
+    --c-danger: #ff9b92;
+    --glass-bg: rgba(23, 27, 61, 0.55);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.7);
+    --mesh-1: rgba(143, 134, 255, 0.2);
+    --mesh-2: rgba(79, 216, 189, 0.12);
+    color-scheme: dark;
+  }
+}
+
+/* Expose tokens as Tailwind utilities (bg-canvas, text-muted, ...) */
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-ink: var(--c-ink);
+  --color-muted: var(--c-muted);
+  --color-line: var(--c-line);
+  --color-brand: var(--c-brand);
+  --color-on-brand: var(--c-on-brand);
+  --color-accent: var(--c-accent);
+  --color-danger: var(--c-danger);
+  --font-display: "Bricolage", "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Instrument", "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- 2. Fonts (self-hosted, variable, Latin subset) ---------- */
+@font-face {
+  font-family: "Bricolage";
+  src: url("../public/fonts/bricolage.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument";
+  src: url("../public/fonts/instrument.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* ---------- 3. Base ---------- */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+  }
+  body {
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 3px solid var(--c-brand);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  main:focus {
+    outline: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* ---------- 4. Components ---------- */
+@layer components {
+  .skip-link {
+    @apply absolute left-4 z-[100] -translate-y-24 rounded-lg bg-brand px-4 py-2 font-semibold text-on-brand transition-transform;
+    top: calc(0.5rem + env(safe-area-inset-top, 0px));
+  }
+  .skip-link:focus {
+    @apply translate-y-0;
+  }
+
+  /* Premium glass: translucent fill, blur, light border, soft shadow.
+     Used on at most five surfaces. Solid fallbacks below. */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .glass {
+      background: var(--c-surface);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--c-surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-transparent px-6 py-3 font-semibold transition duration-200 motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0;
+  }
+  .btn-primary {
+    @apply bg-brand text-on-brand shadow-lg shadow-brand/30 hover:shadow-xl hover:shadow-brand/40;
+  }
+  .btn-ghost {
+    @apply border-line bg-surface text-ink hover:border-brand;
+  }
+
+  .site-header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 50;
+    border-width: 0 0 1px;
+    border-radius: 0;
+  }
+  .nav-link {
+    @apply block rounded-lg px-3 py-3 font-medium transition-colors hover:bg-surface-2 md:py-2;
+  }
+  .icon-btn {
+    @apply inline-flex size-12 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-brand;
+  }
+
+  /* Mobile menu: only collapses when JavaScript is available (html.js) */
+  .site-nav {
+    @apply absolute inset-x-0 top-full border-b border-line bg-surface p-4 md:static md:border-0 md:bg-transparent md:p-0;
+  }
+  .js .site-nav:not([data-open="true"]) {
+    @apply max-md:hidden;
+  }
+
+  /* Soft gradient mesh that gives the glass something to blur */
+  .mesh::before,
+  .mesh::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 9999px;
+    pointer-events: none;
+  }
+  .mesh::before {
+    width: min(70vw, 640px);
+    aspect-ratio: 1;
+    top: -18%;
+    right: -12%;
+    background: radial-gradient(circle, var(--mesh-1), transparent 68%);
+  }
+  .mesh::after {
+    width: min(60vw, 520px);
+    aspect-ratio: 1;
+    bottom: -25%;
+    left: -15%;
+    background: radial-gradient(circle, var(--mesh-2), transparent 68%);
+  }
+}
+
+/* ---------- 5. Section components and motion (only two keyframes in the site) ---------- */
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes ring {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(15, 157, 133, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(15, 157, 133, 0);
+  }
+}
+
+@layer components {
+  .progress-fill {
+    transform-origin: left;
+    animation: fill 1.4s 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .pulse-dot {
+    animation: ring 2.4s ease-in-out infinite;
+  }
+
+  .card {
+    @apply rounded-2xl border border-line bg-surface p-6 transition duration-200 motion-safe:hover:-translate-y-1 hover:border-brand hover:shadow-xl hover:shadow-brand/10;
+  }
+  .card-icon {
+    @apply mb-5 grid size-12 place-items-center rounded-xl bg-brand/10 text-brand;
+  }
+
+  /* Workflow: vertical line on small screens, horizontal on large */
+  .step {
+    position: relative;
+  }
+  .step::after {
+    content: "";
+    position: absolute;
+    background: var(--c-line);
+  }
+  .step:last-child::after {
+    display: none;
+  }
+  @media (max-width: 63.99rem) {
+    .step {
+      padding-left: 4rem;
+    }
+    .step::after {
+      left: 1.25rem;
+      top: 3.2rem;
+      bottom: -1.5rem;
+      width: 1px;
+    }
+  }
+  @media (min-width: 64rem) {
+    .step {
+      padding-top: 4rem;
+    }
+    .step::after {
+      top: 1.25rem;
+      left: 3.5rem;
+      right: -1.5rem;
+      height: 1px;
+    }
+  }
+}
+
+/* ---------- 6. Scroll reveal (class is added by reveal.js only) ---------- */
+@layer components {
+  .reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  .reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-ready [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ---------- 7. Forms and long-form pages ---------- */
+@layer components {
+  .field-label {
+    @apply mb-2 block font-semibold;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-xl border border-line bg-canvas px-4 py-3 text-base text-ink transition-colors placeholder:text-muted hover:border-brand;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-danger;
+  }
+  textarea.input {
+    @apply min-h-36 resize-y;
+  }
+  .field-error {
+    @apply mt-2 text-sm font-medium text-danger;
+  }
+
+  .prose-lite h2 {
+    @apply mt-12 mb-3 font-display text-2xl font-semibold tracking-tight;
+  }
+  .prose-lite p,
+  .prose-lite ul {
+    @apply mt-3 text-base text-muted;
+  }
+  .prose-lite ul {
+    @apply list-disc space-y-1.5 pl-6;
+  }
+  .prose-lite a,
+  .link {
+    @apply text-brand underline underline-offset-4 hover:decoration-2;
+  }
+}

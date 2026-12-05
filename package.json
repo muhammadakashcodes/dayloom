@@ -1,0 +1,23 @@
+{
+  "name": "dayloom",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "tailwindcss -i src/input.css -o dist/output.css --watch",
+    "build": "tailwindcss -i src/input.css -o dist/output.css --minify",
+    "serve": "npx --yes serve .",
+    "seo": "node scripts/seo.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@tailwindcss/cli": "^4.3.5",
+    "axe-core": "^4.14.1",
+    "tailwindcss": "^4.3.5"
+  }
+}
