@@ -2,7 +2,7 @@
 
 A responsive, accessible marketing site for Dayloom, an AI-assisted daily planning app that turns tasks, notes and meetings into a clear plan for the day.
 
-**Live site:** [muhammadakashcodes.github.io/Dayloom](https://muhammadakashcodes.github.io/Dayloom/)
+**Live site:** [muhammadakashcodes.github.io/dayloom](https://muhammadakashcodes.github.io/dayloom/)
 
 ![Dayloom home page in light mode](docs/screenshots/home-light.jpg)
 
